@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --paper:#F7F3E8;
+    --paper-line:#E4DCC8;
+    --teal:#3C6E71;
+    --coral:#D65A31;
+    --grey:#8891A0;
+    --white:#FFFDF8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Georgia','Iowan Old Style',ui-serif,serif;
+    min-height:100vh;
+    padding:32px 16px 64px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  /* header */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:3px double var(--ink);
+    padding-bottom:14px;
+    margin-bottom:28px;
+  }
+  header h1{
+    margin:0;
+    font-size:2.1rem;
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  header h1 span{color:var(--coral);}
+  header .date{
+    font-family:'Courier New',ui-monospace,monospace;
+    color:var(--grey);
+    font-size:0.85rem;
+  }
+
+  /* summary cards */
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .card{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-left:4px solid var(--teal);
+    padding:14px 16px;
+    border-radius:2px;
+  }
+  .card.total{border-left-color:var(--coral);}
+  .card .label{
+    font-family:'Courier New',ui-monospace,monospace;
+    text-transform:uppercase;
+    font-size:0.68rem;
+    letter-spacing:1px;
+    color:var(--grey);
+    margin-bottom:6px;
+  }
+  .card .value{
+    font-family:'Courier New',ui-monospace,monospace;
+    font-size:1.5rem;
+    font-weight:700;
+  }
+
+  /* form */
+  form{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    padding:18px;
+    border-radius:2px;
+    margin-bottom:28px;
+  }
+  form .row{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr 1.3fr auto;
+    gap:10px;
+    align-items:end;
+  }
+  form label{
+    display:block;
+    font-family:'Courier New',ui-monospace,monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--grey);
+    margin-bottom:4px;
+  }
+  form input, form select{
+    width:100%;
+    padding:8px 9px;
+    border:1px solid var(--paper-line);
+    background:var(--paper);
+    font-family:inherit;
+    font-size:0.92rem;
+    color:var(--ink);
+    border-radius:2px;
+  }
+  form button{
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:9px 18px;
+    font-family:'Courier New',ui-monospace,monospace;
+    font-size:0.8rem;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  form button:hover{background:var(--coral);}
+
+  /* main grid: ledger + chart */
+  .main-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:20px;
+  }
+  @media (max-width:680px){
+    .main-grid{grid-template-columns:1fr;}
+    .summary{grid-template-columns:1fr;}
+    form .row{grid-template-columns:1fr;}
+  }
+
+  /* ledger list */
+  .ledger{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .ledger h2, .chartbox h2{
+    margin:0;
+    font-size:0.95rem;
+    padding:12px 16px;
+    border-bottom:1px solid var(--paper-line);
+    background:var(--paper);
+    font-weight:700;
+  }
+  .entry{
+    display:grid;
+    grid-template-columns:1fr auto auto auto;
+    gap:10px;
+    align-items:center;
+    padding:11px 16px;
+    border-bottom:1px solid var(--paper-line);
+    font-size:0.9rem;
+  }
+  .entry:last-child{border-bottom:none;}
+  .entry .desc{font-weight:600;}
+  .entry .cat{
+    font-family:'Courier New',ui-monospace,monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    color:var(--teal);
+    background:rgba(60,110,113,0.1);
+    padding:3px 7px;
+    border-radius:10px;
+    white-space:nowrap;
+  }
+  .entry .amt{
+    font-family:'Courier New',ui-monospace,monospace;
+    font-weight:700;
+    color:var(--coral);
+  }
+  .entry .del{
+    background:none;
+    border:none;
+    color:var(--grey);
+    cursor:pointer;
+    font-size:1rem;
+    line-height:1;
+    padding:2px 4px;
+  }
+  .entry .del:hover{color:var(--coral);}
+  .empty{
+    padding:28px 16px;
+    text-align:center;
+    color:var(--grey);
+    font-style:italic;
+    font-size:0.9rem;
+  }
+
+  /* chart */
+  .chartbox{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-radius:2px;
+    padding-bottom:16px;
+  }
+  .chartbox svg{display:block;margin:20px auto 8px;}
+  .legend{padding:0 16px;}
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.8rem;
+    margin-bottom:6px;
+  }
+  .legend-swatch{
+    width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  }
+  .legend-item .name{flex:1;}
+  .legend-item .pct{
+    font-family:'Courier New',ui-monospace,monospace;
+    color:var(--grey);
+  }
+  footer{
+    text-align:center;
+    color:var(--grey);
+    font-size:0.75rem;
+    margin-top:28px;
+    font-family:'Courier New',ui-monospace,monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Expenss Tracker<span>.</span></h1>
+    <div class="date" id="todayDate"></div>
+  </header>
+
+  <div class="summary">
+    <div class="card total">
+      <div class="label">Total Spent</div>
+      <div class="value" id="totalSpent">₹0</div>
+    </div>
+    <div class="card">
+      <div class="label">This Month</div>
+      <div class="value" id="monthSpent">₹0</div>
+    </div>
+    <div class="card">
+      <div class="label">Entries</div>
+      <div class="value" id="entryCount">0</div>
+    </div>
+  </div>
+
+  <form id="expenseForm">
+    <div class="row">
+      <div>
+        <label for="desc">Description</label>
+        <input type="text" id="desc" placeholder="e.g. Groceries" required>
+      </div>
+      <div>
+        <label for="amount">Amount (₹)</label>
+        <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Bills</option>
+          <option>Shopping</option>
+          <option>Health</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="date">Date</label>
+        <input type="date" id="date" required>
+      </div>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+
+  <div class="main-grid">
+    <div class="ledger">
+      <h2>Entries</h2>
+      <div id="entryList"></div>
+    </div>
+    <div class="chartbox">
+      <h2>By Category</h2>
+      <svg id="pieChart" width="180" height="180" viewBox="0 0 180 180"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <footer>Thank You!!</footer>
+</div>
+
+<script>
+  const STORAGE_KEY = 'ledger_expenses_v1';
+  const CATEGORY_COLORS = {
+    Food:'#D65A31', Transport:'#3C6E71', Bills:'#1B2A4A',
+    Shopping:'#B08968', Health:'#6B9080', Other:'#8891A0'
+  };
+
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function save(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+  let expenses = load();
+
+  const form = document.getElementById('expenseForm');
+  const dateInput = document.getElementById('date');
+  dateInput.value = new Date().toISOString().slice(0,10);
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const desc = document.getElementById('desc').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
+    const date = document.getElementById('date').value;
+    if(!desc || !amount || amount <= 0) return;
+
+    expenses.push({ id: Date.now(), desc, amount, category, date });
+    save(expenses);
+    form.reset();
+    dateInput.value = new Date().toISOString().slice(0,10);
+    render();
+  });
+
+  function deleteEntry(id){
+    expenses = expenses.filter(e => e.id !== id);
+    save(expenses);
+    render();
+  }
+
+  function fmt(n){
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+
+  function render(){
+    // sort newest first
+    const sorted = [...expenses].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    // summary
+    const total = expenses.reduce((s,e) => s + e.amount, 0);
+    const now = new Date();
+    const monthTotal = expenses
+      .filter(e => {
+        const d = new Date(e.date);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      })
+      .reduce((s,e) => s + e.amount, 0);
+
+    document.getElementById('totalSpent').textContent = fmt(total);
+    document.getElementById('monthSpent').textContent = fmt(monthTotal);
+    document.getElementById('entryCount').textContent = expenses.length;
+
+    // list
+    const listEl = document.getElementById('entryList');
+    if(sorted.length === 0){
+      listEl.innerHTML = '<div class="empty">No entries yet — add your first expense above.</div>';
+    } else {
+      listEl.innerHTML = sorted.map(e => `
+        <div class="entry">
+          <div class="desc">${escapeHtml(e.desc)}<br><span style="font-family:'Courier New',monospace;font-size:0.7rem;color:var(--grey);font-weight:400;">${e.date}</span></div>
+          <div class="cat" style="color:${CATEGORY_COLORS[e.category]};background:${CATEGORY_COLORS[e.category]}1a;">${e.category}</div>
+          <div class="amt">${fmt(e.amount)}</div>
+          <button class="del" onclick="deleteEntry(${e.id})" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+
+    renderChart(total);
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderChart(total){
+    const svg = document.getElementById('pieChart');
+    const legend = document.getElementById('legend');
+    svg.innerHTML = '';
+    legend.innerHTML = '';
+
+    if(total === 0){
+      svg.innerHTML = '<circle cx="90" cy="90" r="70" fill="none" stroke="#E4DCC8" stroke-width="20"/>';
+      legend.innerHTML = '<div class="legend-item" style="justify-content:center;color:var(--grey);">No data yet</div>';
+      return;
+    }
+
+    const byCat = {};
+    expenses.forEach(e => { byCat[e.category] = (byCat[e.category]||0) + e.amount; });
+
+    const cx = 90, cy = 90, r = 70;
+    let startAngle = -90;
+    const ns = 'http://www.w3.org/2000/svg';
+
+    Object.entries(byCat).sort((a,b)=>b[1]-a[1]).forEach(([cat, amt]) => {
+      const pct = amt / total;
+      const angle = pct * 360;
+      const endAngle = startAngle + angle;
+
+      const x1 = cx + r * Math.cos(Math.PI * startAngle / 180);
+      const y1 = cy + r * Math.sin(Math.PI * startAngle / 180);
+      const x2 = cx + r * Math.cos(Math.PI * endAngle / 180);
+      const y2 = cy + r * Math.sin(Math.PI * endAngle / 180);
+      const largeArc = angle > 180 ? 1 : 0;
+
+      const path = document.createElementNS(ns, 'path');
+      const d = pct >= 0.999
+        ? `M ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy} Z`
+        : `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+      path.setAttribute('d', d);
+      path.setAttribute('fill', CATEGORY_COLORS[cat] || '#8891A0');
+      path.setAttribute('stroke', '#FFFDF8');
+      path.setAttribute('stroke-width', '2');
+      svg.appendChild(path);
+
+      const li = document.createElement('div');
+      li.className = 'legend-item';
+      li.innerHTML = `<span class="legend-swatch" style="background:${CATEGORY_COLORS[cat]||'#8891A0'}"></span>
+        <span class="name">${cat}</span>
+        <span class="pct">${(pct*100).toFixed(1)}%</span>`;
+      legend.appendChild(li);
+
+      startAngle = endAngle;
+    });
+
+    // inner hole for donut look
+    const hole = document.createElementNS(ns, 'circle');
+    hole.setAttribute('cx', cx); hole.setAttribute('cy', cy); hole.setAttribute('r', 38);
+    hole.setAttribute('fill', '#FFFDF8');
+    svg.appendChild(hole);
+  }
+
+  render();
+</script>
+</body>
+</html>
